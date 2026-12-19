@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Learn: password security basics · PassGuard{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Password security basics</h1>
+  <p>Weak and reused passwords are still one of the easiest ways into an account. Here is how attackers crack
+     them, and what actually makes a password strong.</p>
+</section>
+
+<div class="learn-grid">
+  <article class="card">
+    <h2>How attackers crack passwords</h2>
+    <dl class="defs">
+      <dt>Brute force</dt>
+      <dd>Tries every possible combination. Each extra character multiplies the work, by 95 for a full keyboard.</dd>
+      <dt>Dictionary attack</dt>
+      <dd>Tries common passwords, words and names first, with tricks like a capital at the start, <code>123</code> at the end, or <code>@</code> for <code>a</code>.</dd>
+      <dt>Credential stuffing</dt>
+      <dd>Takes passwords leaked from one website and tries them on others. Reusing a password turns one breach into many.</dd>
+      <dt>Password spraying</dt>
+      <dd>Tries one popular password (like <code>Welcome@123</code>) against many accounts, to avoid account lockouts.</dd>
+      <dt>Phishing and keyloggers</dt>
+      <dd>Steal the password directly. A strong password does not help here; multi-factor authentication does.</dd>
+    </dl>
+  </article>
+
+  <article class="card">
+    <h2>What makes a password strong</h2>
+    <ul class="ticks">
+      <li><strong>Length beats complexity.</strong> 16 random lowercase letters are stronger than 8 random characters from the whole keyboard.</li>
+      <li><strong>Unpredictable.</strong> Not based on your name, birthday, phone number, city or favourite team.</li>
+      <li><strong>Unique.</strong> A different password for every account.</li>
+      <li><strong>Passphrases work.</strong> Six random words are long, strong and easy to remember.</li>
+      <li><strong>Leetspeak doesn't help.</strong> Cracking tools already try <code>p@ssw0rd</code> for <code>password</code>.</li>
+    </ul>
+  </article>
+
+  <article class="card wide">
+    <h2>Time to brute-force a <em>random</em> password</h2>
+    <p class="muted">At 10 billion guesses per second, a realistic speed for a GPU attacking passwords stored with a fast hash like MD5 or SHA-1.</p>
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Length</th><th scope="col">Lowercase only</th><th scope="col">Letters + numbers</th><th scope="col">All keyboard characters</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">8</th><td class="bad">10 seconds</td><td class="bad">3 hours</td><td class="bad">4 days</td></tr>
+        <tr><th scope="row">10</th><td class="bad">2 hours</td><td class="mid">1 year</td><td class="good">95 years</td></tr>
+        <tr><th scope="row">12</th><td class="mid">2 months</td><td class="good">5,100 years</td><td class="good">Centuries</td></tr>
+        <tr><th scope="row">16</th><td class="good">Centuries</td><td class="good">Centuries</td><td class="good">Centuries</td></tr>
+      </tbody>
+    </table>
+    <p class="note">A 5-word passphrase takes about 45 years at this speed, and a 6-word passphrase takes centuries.
+      Human-chosen passwords fall far faster than this table because attackers guess patterns first.</p>
+  </article>
+
+  <article class="card">
+    <h2>Protect your accounts</h2>
+    <ul class="ticks">
+      <li><strong>Use a password manager</strong> (for example Bitwarden, KeePassXC or your browser's built-in manager) so every password can be long and unique.</li>
+      <li><strong>Turn on multi-factor authentication.</strong> Prefer an authenticator app, passkey or hardware key over SMS codes, which SIM-swap fraud can intercept.</li>
+      <li><strong>Check for breaches</strong> and change any password that has leaked.</li>
+      <li><strong>Never share an OTP.</strong> Banks and real support teams never ask for it.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h2>How websites should store passwords</h2>
+    <ul class="ticks">
+      <li>Hash with a slow, salted algorithm: <strong>bcrypt, Argon2 or PBKDF2</strong>.</li>
+      <li>Never store plain text, and never use fast hashes like MD5 or SHA-1 for passwords.</li>
+      <li>Limit login attempts and lock or slow down repeated failures.</li>
+      <li>This is why PassGuard shows three crack times: the same password survives far longer when it is stored properly.</li>
+    </ul>
+  </article>
+
+  <article class="card wide">
+    <h2>How PassGuard keeps your password safe</h2>
+    <div class="feature-grid">
+      <div><h3>Runs locally</h3><p>The server listens only on <code>127.0.0.1</code>, your own computer.</p></div>
+      <div><h3>Nothing stored</h3><p>Passwords are analysed in memory and never written to disk or logs.</p></div>
+      <div><h3>k-anonymity breach check</h3><p>Only the first 5 characters of the SHA-1 hash leave your computer.</p></div>
+      <div><h3>Secure generator</h3><p>Uses Python's <code>secrets</code> module, a cryptographically secure random source.</p></div>
+      <div><h3>Security headers</h3><p>Content Security Policy, no-cache API responses and anti-clickjacking headers.</p></div>
+      <div><h3>Safe output</h3><p>Results are inserted as plain text, never as HTML, so they cannot inject scripts (XSS).</p></div>
+    </div>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}" defer></script>{% endblock %}

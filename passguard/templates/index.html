@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}PassGuard: password strength checker &amp; generator{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>How strong is your password, really?</h1>
+  <p>PassGuard checks a password the way an attacker would: common passwords, words, names, dates and keyboard
+     patterns first. Then it shows how long it would take to crack and how to make it stronger.</p>
+  <p class="privacy-badge"><span aria-hidden="true">🔒</span> Runs locally · nothing is saved · not sent anywhere unless you run a breach check</p>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Tools">
+  <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" data-tab="check">Strength checker</button>
+  <button class="tab" role="tab" id="tab-generate" aria-controls="panel-generate" data-tab="generate">Password generator</button>
+</div>
+
+<!-- ======================= STRENGTH CHECKER ======================= -->
+<section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+  <div class="card">
+    <label class="field-label" for="password">Enter a password to test</label>
+    <div class="password-row">
+      <input id="password" type="password" maxlength="128" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="Type a password…">
+      <button type="button" class="btn btn-ghost" id="toggle-visibility" aria-pressed="false">Show</button>
+    </div>
+
+    <div class="meter" aria-hidden="true">
+      <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+    </div>
+    <div class="verdict" aria-live="polite">
+      <span id="strength-label" class="strength-label">Waiting for a password</span>
+      <span id="strength-bits" class="muted"></span>
+    </div>
+  </div>
+
+  <div id="results" class="results" hidden>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Checklist</h2>
+        <ul class="checklist" id="checklist">
+          <li data-check="length_12">At least 12 characters</li>
+          <li data-check="lowercase">Lowercase letters</li>
+          <li data-check="uppercase">Uppercase letters</li>
+          <li data-check="number">Numbers</li>
+          <li data-check="symbol">Symbols</li>
+          <li data-check="not_common">Not a common password</li>
+          <li data-check="no_patterns">No words, names, dates or patterns</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Estimated time to crack</h2>
+        <table class="crack-table">
+          <thead><tr><th scope="col">Attack</th><th scope="col">Speed</th><th scope="col">Time</th></tr></thead>
+          <tbody id="crack-times"></tbody>
+        </table>
+        <p class="note">Average time to find the password by guessing. Real attacks also depend on how the website stores passwords.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How an attacker sees it</h2>
+      <div id="patterns" class="patterns"></div>
+      <div class="feedback">
+        <ul id="warnings" class="warnings"></ul>
+        <ul id="suggestions" class="suggestions"></ul>
+      </div>
+    </div>
+
+    <div class="card breach-card">
+      <div>
+        <h2>Has this password been leaked?</h2>
+        <p class="muted">Checks the <strong>Have I Been Pwned</strong> database of passwords exposed in real data breaches.
+          Your password is never sent: PassGuard sends only the first 5 characters of its SHA-1 hash (k-anonymity).</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="breach-button">Check for leaks</button>
+      <p id="breach-result" class="breach-result" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= GENERATOR ======================= -->
+<section class="panel" id="panel-generate" role="tabpanel" aria-labelledby="tab-generate" hidden>
+  <div class="card">
+    <div class="segmented" role="radiogroup" aria-label="Type of password">
+      <button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="password">Random password</button>
+      <button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="passphrase">Passphrase</button>
+    </div>
+
+    <div class="output-row">
+      <output id="generated" class="generated" aria-live="polite"></output>
+      <div class="output-actions">
+        <button type="button" class="btn btn-ghost" id="copy-button">Copy</button>
+        <button type="button" class="btn btn-primary" id="generate-button">Generate</button>
+      </div>
+    </div>
+    <div class="gen-summary">
+      <span id="gen-label" class="strength-label"></span>
+      <span id="gen-detail" class="muted"></span>
+      <button type="button" class="link-button" id="check-generated">Open in strength checker →</button>
+    </div>
+  </div>
+
+  <div class="card options" id="options-password">
+    <h2>Options</h2>
+    <div class="slider-row">
+      <label for="length">Length</label>
+      <input type="range" id="length" min="8" max="64" value="16">
+      <span id="length-value" class="slider-value">16</span>
+    </div>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" id="opt-lowercase" checked> Lowercase (a–z)</label>
+      <label><input type="checkbox" id="opt-uppercase" checked> Uppercase (A–Z)</label>
+      <label><input type="checkbox" id="opt-digits" checked> Numbers (0–9)</label>
+      <label><input type="checkbox" id="opt-symbols" checked> Symbols (!@#$…)</label>
+      <label><input type="checkbox" id="opt-ambiguous"> Avoid look-alikes (l, 1, O, 0)</label>
+    </div>
+  </div>
+
+  <div class="card options" id="options-passphrase" hidden>
+    <h2>Options</h2>
+    <div class="slider-row">
+      <label for="words">Words</label>
+      <input type="range" id="words" min="4" max="10" value="6">
+      <span id="words-value" class="slider-value">6</span>
+    </div>
+    <div class="checkbox-grid">
+      <label>Separator
+        <select id="separator">
+          <option value="-">Hyphen ( - )</option>
+          <option value=".">Dot ( . )</option>
+          <option value="_">Underscore ( _ )</option>
+          <option value="space">Space</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="opt-capitalize" checked> Capitalise words</label>
+      <label><input type="checkbox" id="opt-number" checked> Add a number</label>
+    </div>
+    <p class="note">Words come from the EFF Large Wordlist (7,776 words). Each random word adds about 12.9 bits.
+      Six words (the EFF's recommendation) give about 77 bits, more than a fully random 11-character password, and are far easier to remember.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PassGuard{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="30" height="30">
+        <span>PassGuard</span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="{{ url_for('index') }}#check" data-nav="check">Strength checker</a>
+        <a href="{{ url_for('index') }}#generate" data-nav="generate">Generator</a>
+        <a href="{{ url_for('learn') }}" data-nav="learn">Learn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>PassGuard v{{ version }} · Runs on your own computer. Passwords are never stored or logged.</p>
+      <p>Capstone project, Lenovo LEAP NextGen Scholar Program: Cybersecurity &amp; Ethical Hacking.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
